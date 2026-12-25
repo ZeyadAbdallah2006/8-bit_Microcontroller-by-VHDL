@@ -12,13 +12,26 @@
 
 ## Overview
 
-This project implements a complete **8-bit microcoded microcontroller** using VHDL, targeting FPGA hardware.
+This repository contains an **8-bit microcoded microcontroller** implemented in VHDL for FPGA hardware, together with separate example programs that demonstrate how to use it.
 
-The design integrates an 8-bit datapath, an 8K-word on-chip RAM, a microcoded control unit, and several hardware peripherals into a single system.
+The main `microcontroller_8bit` project is the **standalone processor design**. It provides the processor architecture, instruction set, memory, control unit, and hardware peripherals, but it does not include a preloaded application program.
 
-Unlike a simple sequential logic design, this microcontroller implements its own instruction set architecture (ISA), instruction-fetch cycle, decoding mechanism, ALU operations, memory access, and peripheral control.
+Two separate example projects demonstrate programs for the processor:
 
-The system also includes practical I/O capabilities, allowing programs to interact with physical hardware through push buttons, LEDs, a buzzer, and a four-digit seven-segment display.
+- `red_light_green_light_game` — an example game program.
+- `repeat_song` — another example program that demonstrates the buzzer.
+
+Keeping the processor design separate from the example programs makes it easier to understand the hardware independently and to use the microcontroller with other programs.
+
+### Repository Contents
+
+| Project/file | Description |
+|---|---|
+| `microcontroller_8bit` | Standalone 8-bit microcontroller hardware design. It is the base version and does not contain an application program. |
+| `red_light_green_light_game` | Example game program for the microcontroller. |
+| `repeat_song` | Another example program for the microcontroller. |
+
+The examples are provided separately from the base microcontroller project.
 
 ### Key Highlights
 
@@ -387,16 +400,14 @@ To build and run this project, you need:
 
 ## Writing Programs
 
-Programs are stored directly in the initial contents of the RAM array in the VHDL source code.
+The `microcontroller_8bit` project is the **unprogrammed base design**. Its purpose is to provide the processor hardware; it is not intended to represent one particular game or application.
 
-The memory declaration follows this general structure:
+The repository's example programs are kept separately:
 
-```vhdl
-signal RAM : ram_type := (
-    -- Program instructions and data
-    ...
-);
-```
+- Use `red_light_green_light_game` to explore the Red Light, Green Light example.
+- Use `repeat_song` to explore the song-repetition example.
+
+To run a program, use the corresponding example project/source and make sure its instruction words are placed in the processor's RAM initialization in the format expected by the design. The exact RAM initialization location depends on the source file used by that example.
 
 Each memory location contains one 17-bit word:
 
@@ -405,11 +416,39 @@ Each memory location contains one 17-bit word:
 [3:0]  = Opcode  (4 bits)
 ```
 
-When writing a program, each instruction must be encoded according to the processor's ISA.
+When creating another program, encode each instruction according to the processor's ISA and place the resulting words in the RAM initialization used by the program build.
 
 For example, an immediate instruction consists of an 8-bit immediate value and its corresponding 4-bit opcode, placed within the 17-bit instruction word.
 
 Memory addresses must remain within the valid range of `0` to `8191`.
+
+**Important:** The standalone `microcontroller_8bit` design does not come with a game or song preloaded. The two named example projects are separate demonstrations, not built-in applications in the base processor.
+
+---
+
+## Repeat a Song Demo
+
+The `repeat_song` project is an example program that demonstrates how the microcontroller can use its buzzer to play a song repeatedly.
+
+This demo is separate from the standalone `microcontroller_8bit` hardware design. It uses the microcontroller's instruction set and `TONE` peripheral instruction to produce sound.
+
+### What the Demo Shows
+
+- Using the microcontroller to control the buzzer.
+- Selecting tones through the `TONE` instruction.
+- Running a program that repeats a song.
+
+### Running the Demo
+
+1. Open the `repeat_song` example project in Quartus II.
+2. Make sure the example program is loaded into the RAM initialization used by that project.
+3. Compile the project and program the FPGA.
+4. Release the active-low reset (`rst`) to start execution.
+5. Connect the board's buzzer and listen to the repeated song.
+
+**Note:** The song sequence and repetition behavior are defined by the instructions in the `repeat_song` example program.
+
+https://github.com/user-attachments/assets/f286b598-d231-4c0a-ac2b-4758ad7e1905
 
 ---
 
